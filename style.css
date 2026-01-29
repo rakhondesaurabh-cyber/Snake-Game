@@ -1,0 +1,300 @@
+:root {
+    --bg-color: #050510;
+    --grid-color: #1a1a2e;
+    --snake-color: #da4da6;
+    --snake-glow: #41b2db;
+    --food-color: #ba57db87;
+    --food-glow: #ff0055;
+    --text-color: #e0e0e0;
+    --ui-bg: rgba(20, 20, 35, 0.85);
+    --font-display: 'Orbitron', monospace;
+    --font-ui: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-ui);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Background Effects */
+.app-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #111122 0%, #050510 100%);
+    z-index: -2;
+}
+
+.scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom,
+            rgba(255, 255, 255, 0),
+            rgba(255, 255, 255, 0) 50%,
+            rgba(0, 0, 0, 0.2) 50%,
+            rgba(0, 0, 0, 0.2));
+    background-size: 100% 4px;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.game-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    z-index: 10;
+}
+
+header {
+    text-align: center;
+    width: 100%;
+}
+
+.glow-text {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: #fff;
+    text-shadow:
+        0 0 5px #fff,
+        0 0 10px #fff,
+        0 0 20px var(--snake-color),
+        0 0 40px var(--snake-color);
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+.stats-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.stat-box {
+    background: var(--ui-bg);
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    min-width: 120px;
+    text-align: center;
+    backdrop-filter: blur(5px);
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #889;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: #fff;
+}
+
+/* Canvas Area */
+.canvas-container {
+    position: relative;
+    padding: 4px;
+    /* Space for border glow */
+    background: linear-gradient(45deg, #222, #000);
+    border-radius: 4px;
+    box-shadow:
+        0 0 20px rgba(0, 255, 136, 0.1),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+canvas {
+    background-color: rgba(10, 10, 20, 0.95);
+    display: block;
+    border-radius: 2px;
+    /* Grid Pattern inside canvas will be drawn or we can do CSS */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.hand-tracking-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#hand-canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+    filter: drop-shadow(0 0 10px var(--snake-glow));
+}
+
+.hand-status {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    color: var(--snake-glow);
+    text-shadow: 0 0 5px var(--snake-glow);
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 10px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 2px;
+    backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-content {
+    text-align: center;
+}
+
+#overlay-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: #fff;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(255, 0, 85, 0.8);
+}
+
+.overlay-subtitle {
+    font-size: 1rem;
+    color: #aaa;
+    margin-bottom: 25px;
+    letter-spacing: 2px;
+}
+
+.neon-btn {
+    background: transparent;
+    border: 2px solid var(--snake-color);
+    color: var(--snake-color);
+    padding: 12px 30px;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.neon-btn:hover {
+    background: var(--snake-color);
+    color: #000;
+    box-shadow: 0 0 20px var(--snake-color);
+}
+
+.neon-btn:active {
+    transform: scale(0.95);
+}
+
+/* Controls Hint */
+.controls-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+    color: #667;
+}
+
+.key-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.key-row {
+    display: flex;
+    gap: 2px;
+}
+
+.key {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #445;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #889;
+    background: #1a1a25;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    .glow-text {
+        font-size: 2rem;
+    }
+
+    canvas {
+        width: 300px;
+        height: 300px;
+        background-size: 15px 15px;
+        /* Adjust grid for smaller size: 300/20 = 15 tiles */
+    }
+
+    /* We need to sync canvas logical size with css size if we change css size.
+       Best to keep canvas logical size 400x400 and scale with CSS transform or just change width/height attrs in JS.
+       For simplicity here, we rely on flex scaling or JS resizing if needed.
+    */
+}
